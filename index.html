@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Regret Ledger</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="liquid-bg" aria-hidden="true">
+      <span class="bubble bubble-a"></span>
+      <span class="bubble bubble-b"></span>
+      <span class="bubble bubble-c"></span>
+      <span class="wave wave-a"></span>
+      <span class="wave wave-b"></span>
+    </div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">R</div>
+          <div>
+            <h1>Regret Ledger</h1>
+            <p>Track your second-guesses.</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-tab active" data-view="dashboard" type="button">
+            <span class="nav-icon" aria-hidden="true">D</span>
+            Dashboard
+          </button>
+          <button class="nav-tab" data-view="add" type="button">
+            <span class="nav-icon" aria-hidden="true">+</span>
+            Add Entry
+          </button>
+          <button class="nav-tab" data-view="insights" type="button">
+            <span class="nav-icon" aria-hidden="true">I</span>
+            Insights
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <section class="topbar" aria-label="Summary">
+          <div>
+            <p class="eyebrow">Opposite habit tracker</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <button id="seedButton" class="ghost-button" type="button">Load sample data</button>
+        </section>
+
+        <section id="dashboardView" class="view active-view">
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Pending Check-Ins</h3>
+                <span id="pendingCount" class="count-pill">0</span>
+              </div>
+              <div id="pendingList" class="entry-list"></div>
+            </section>
+
+            <section class="panel">
+            <div class="panel-heading">
+              <h3>Recent Entries</h3>
+              <button class="text-button" data-view="add" type="button">New</button>
+              </div>
+              <div id="recentList" class="entry-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="addView" class="view">
+          <form id="entryForm" class="entry-form">
+            <div class="form-row">
+              <label for="title">Title</label>
+              <input id="title" name="title" type="text" maxlength="72" required placeholder="Bought the expensive jacket" />
+            </div>
+
+            <div class="form-row">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" rows="4" maxlength="420" placeholder="What decision are you unsure about?"></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option>Purchase</option>
+                  <option>Relationship</option>
+                  <option>Career</option>
+                  <option>Food</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="checkInDate">Check-in date</label>
+                <input id="checkInDate" name="checkInDate" type="date" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="label-line">
+                <label for="anxiety">Anxiety level</label>
+                <output id="anxietyOutput" for="anxiety">5</output>
+              </div>
+              <input id="anxiety" name="anxiety" type="range" min="1" max="10" value="5" />
+            </div>
+
+            <div class="preset-dates" aria-label="Check-in presets">
+              <button data-offset="7" type="button">1 week</button>
+              <button data-offset="30" type="button">1 month</button>
+              <button data-offset="90" type="button">3 months</button>
+            </div>
+
+            <button class="primary-button" type="submit">Save second-guess</button>
+          </form>
+        </section>
+
+        <section id="insightsView" class="view">
+          <div class="insight-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Regret By Category</h3>
+                <span class="muted" id="categoryInsightLabel"></span>
+              </div>
+              <div id="categoryChart" class="bar-chart"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Decision Time</h3>
+                <span class="muted" id="timeInsightLabel"></span>
+              </div>
+              <div id="timeChart" class="bar-chart compact"></div>
+            </section>
+
+            <section class="panel wide-panel">
+              <div class="panel-heading">
+                <h3>Anxiety vs. Actual Regret</h3>
+                <span class="muted" id="correlationLabel"></span>
+              </div>
+              <canvas id="scatterChart" width="900" height="360" aria-label="Anxiety and regret scatter plot"></canvas>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="checkInDialog">
+      <form method="dialog" id="checkInForm" class="checkin-form">
+        <div>
+          <p class="eyebrow">Check-in</p>
+          <h3 id="checkInTitle">How do you feel about this now?</h3>
+          <p id="checkInDescription" class="muted"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="label-line">
+            <label for="regretLevel">Regret level</label>
+            <output id="regretOutput" for="regretLevel">3</output>
+          </div>
+          <input id="regretLevel" name="regretLevel" type="range" min="1" max="5" value="3" />
+        </div>
+
+        <div class="form-row">
+          <label for="reflection">Notes</label>
+          <textarea id="reflection" name="reflection" rows="4" maxlength="420" placeholder="Was it actually a regret? What changed?"></textarea>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="ghost-button" value="cancel" type="button" id="cancelCheckIn">Cancel</button>
+          <button class="primary-button" value="confirm" type="submit">Save reflection</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js");
+        });
+      }
+    </script>
+  </body>
+</html>
